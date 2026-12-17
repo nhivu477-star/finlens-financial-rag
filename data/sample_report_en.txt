@@ -1,0 +1,14 @@
+ILLUSTRATIVE FINANCIAL REPORT — FICTIONAL AN PHU COMPANY
+Source: fictional data created for educational use, not a real company's financial statements. Reporting period: 2025, with 2024 comparisons. Unit: billion Vietnamese dong (billion VND).
+
+OPERATING PERFORMANCE
+Net revenue in 2025 was 1,250 billion VND, compared with 1,000 billion VND in 2024. Revenue increased following the expansion of the distribution network and higher sales to existing customers. Cost of sales in 2025 was 875 billion VND, resulting in gross profit of 375 billion VND. Net profit after tax was 150 billion VND in 2025 and 100 billion VND in 2024. The 2025 gross profit margin was 375/1,250 = 30%. Revenue growth was (1,250−1,000)/1,000 × 100% = 25%. Net profit after tax grew by 50%.
+
+ASSETS AND CAPITAL STRUCTURE
+At 31 December 2025, total assets were 2,000 billion VND. Current assets were 900 billion VND, comprising cash and cash equivalents of 200 billion VND, receivables of 300 billion VND and inventory of 400 billion VND. Total liabilities were 800 billion VND, comprising current liabilities of 500 billion VND and non-current liabilities of 300 billion VND. Equity was 1,200 billion VND. The current ratio was 900/500 = 1.8 times. The ratio of total liabilities to total assets was 800/2,000 = 40%.
+
+CASH FLOW STATEMENT
+In 2025, net cash from operating activities was 180 billion VND. Net cash used in investing activities was 250 billion VND, reflecting machinery purchases. Net cash from financing activities was 70 billion VND. The net change in cash was 0 billion VND. Both opening and closing cash balances were 200 billion VND. Positive operating cash flow supported ongoing operations but did not fully cover investment spending during the year.
+
+RISKS AND DISCLOSURES
+The company faced receivables-collection risk from longer customer payment periods, inventory impairment risk and interest-rate risk on floating-rate borrowings. Management planned to monitor receivables ageing, review inventory provisions and align borrowing maturities. The report does not provide share prices, 2026 dividends, earnings per share, the number of shares outstanding or an audit opinion.

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.streamlit/secrets.toml
+*.log
+.env
+.env.*
+!.env.example
+uploads/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
