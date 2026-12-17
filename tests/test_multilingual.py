@@ -70,8 +70,8 @@ class MultilingualTests(unittest.TestCase):
     def test_ui_language_does_not_invalidate_chinese_index(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(ROOT/'app.py'), default_timeout=20).run()
-        app.selectbox(key='demo_language').set_value('zh').run()
-        app.button(key='build').click().run()
+        app.session_state['demo_language'] = 'zh'
+        app.checkbox(key='use_demo').check().run()
         self.assertFalse(app.exception)
         signature = app.session_state['index'].signature
         self.assertEqual(app.session_state['index'].documents[0].name, 'sample_report_zh.txt')
@@ -113,12 +113,12 @@ class MultilingualTests(unittest.TestCase):
             return {'choices': [{'message': {'content': answer}}]}
 
         app = AppTest.from_file(str(ROOT/'app.py'), default_timeout=20).run()
-        app.selectbox(key='demo_language').set_value('zh').run()
+        app.session_state['demo_language'] = 'zh'
         app.selectbox(key='mode_vi').set_value('rag').run()
         app.text_input(key='api_key').set_value('test-key').run()
-        app.checkbox(key='api_consent').check().run()
+        app.checkbox(key='use_demo').check().run()
         with patch('rag.api_post', side_effect=fake_api) as api:
-            app.button(key='build').click().run()
+            app.checkbox(key='api_consent').check().run()
             self.assertFalse(app.exception)
             app.selectbox(key='answer_language_vi').set_value('zh').run()
             app.chat_input[0].set_value('Doanh thu năm 2025? Hãy trả lời bằng tiếng Anh.').run()

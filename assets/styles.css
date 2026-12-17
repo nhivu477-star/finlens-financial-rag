@@ -23,11 +23,16 @@
   position: fixed;
   top: 0.42rem;
   right: 8.25rem;
-  width: 10rem;
+  width: 19rem;
   z-index: 999995;
   background: #fff;
   border-radius: 10px;
 }
+.project-credit {
+  color: var(--fin-ink); font-size: .875rem; font-weight: 650;
+  white-space: nowrap; padding-inline: .25rem; line-height: 2.5rem;
+}
+.st-key-language_toolbar [data-testid="stHtml"] { width: auto; flex-shrink: 0; }
 .st-key-workspace {
   max-width: 1280px;
   margin-inline: auto;
@@ -95,9 +100,10 @@
 .source-paper mark strong { color: #712817; font-weight: 750; }
 @media (max-width: 640px) {
   .site-brand { left: 2.6rem; top: 10px; width: 126px; height: 36px; }
-  .st-key-language_toolbar { right: 3rem; width: 8rem; }
+  .st-key-language_toolbar { top: 3.8rem; right: .75rem; width: 19rem; }
+  [data-testid="stHeader"] { height: 7rem; }
   [data-testid="stAppDeployButton"] { display: none; }
-  [data-testid="stMainBlockContainer"] { padding-top: 3rem; padding-inline: 12px; }
+  [data-testid="stMainBlockContainer"] { padding-top: 7rem; padding-inline: 12px; }
   .st-key-editorial_header { padding: 17px; border-radius: 12px; }
   .st-key-editorial_header h1 { font-size: 2.2rem; line-height: 1.2; }
   .st-key-content_panel { padding: 12px; border-radius: 12px; }
@@ -110,7 +116,7 @@
 }
 @media (max-width: 360px) {
   .site-brand { left: 2.5rem; width: 108px; }
-  .st-key-language_toolbar { width: 7.5rem; }
+  .st-key-language_toolbar { right: .5rem; width: 18rem; }
 }
 @media print {
   @page { size: A4; margin: 12mm; }
@@ -126,3 +132,9 @@
   .st-key-editorial_header { border: 1px solid #d8b86b; border-left: 5px solid #b91c2c; }
   .st-key-content_panel { border-color: #d9d0c2; }
 }
+
+/* Keep the upload action visible in the reading area. */
+.st-key-editorial_header, .st-key-upload_panel { max-width:1280px; margin-inline:auto; width:100%; box-sizing:border-box; }
+.st-key-upload_panel { padding:20px 24px; background:#fff; border:1px solid #e7dfd2; border-radius:16px; }
+.st-key-upload_panel h3 { padding-top:0; }
+@media (max-width:640px) { .st-key-upload_panel { padding:14px; } }

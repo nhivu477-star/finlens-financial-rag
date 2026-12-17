@@ -93,6 +93,11 @@ class PreviewTests(unittest.TestCase):
     def test_evidence_panel_is_lazy_and_opens_on_source_page(self):
         from streamlit.testing.v1 import AppTest
         raw = pdf_fixture()
+        from types import SimpleNamespace
+        uploader = patch('streamlit.file_uploader', return_value=[
+            SimpleNamespace(name='financial_report.pdf', getvalue=lambda: raw)])
+        uploader.start()
+        self.addCleanup(uploader.stop)
         index = prepare_index([('financial_report.pdf', raw)])
         chunk = next(c for c in index.chunks if c.page == 2)
         question = 'What was net revenue in 2025?'

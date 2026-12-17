@@ -43,7 +43,7 @@ class PipelineTests(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=20).run()
         self.assertFalse(app.exception)
-        app.button(key='build').click().run()
+        app.checkbox(key='use_demo').check().run()
         self.assertFalse(app.exception)
         app.chat_input[0].set_value('Doanh thu thuần năm 2025?').run()
         self.assertFalse(app.exception)
@@ -51,6 +51,44 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(app.session_state['messages'][-1]['hits'])
         app.checkbox(key='use_demo').uncheck().run()
         self.assertTrue(app.chat_input[0].disabled)
+
+    def test_uploaded_text_auto_indexes_without_language_selection(self):
+        from streamlit.testing.v1 import AppTest
+        from types import SimpleNamespace
+        uploads = [SimpleNamespace(name='bericht.txt', getvalue=lambda:
+                   'Der Umsatz beträgt 1250 Milliarden VND. الإيرادات 1250'.encode())]
+        with patch('streamlit.file_uploader', return_value=uploads), \
+             patch('rag.prepare_index', wraps=prepare_index) as build:
+            app = AppTest.from_file(str(ROOT/'app.py'), default_timeout=20).run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.chat_input[0].disabled)
+            self.assertEqual(app.session_state['index'].documents[0].name, 'bericht.txt')
+            self.assertNotIn('demo_language', [w.key for w in app.selectbox])
+            self.assertNotIn('build', [w.key for w in app.button])
+            signature = app.session_state['index'].signature
+            app.selectbox(key='ui_language').set_value('en').run()
+            app.run()
+            self.assertEqual(app.session_state['index'].signature, signature)
+            self.assertEqual(build.call_count, 1)
+            uploads.clear()
+            app.run()
+            self.assertIsNone(app.session_state['index'])
+            self.assertTrue(app.chat_input[0].disabled)
+
+    def test_failed_auto_processing_requires_retry(self):
+        from streamlit.testing.v1 import AppTest
+        from types import SimpleNamespace
+        uploads = [SimpleNamespace(name='broken.txt', getvalue=lambda: b'\xff')]
+        with patch('streamlit.file_uploader', return_value=uploads), \
+             patch('rag.prepare_index', wraps=prepare_index) as build:
+            app = AppTest.from_file(str(ROOT/'app.py'), default_timeout=20).run()
+            self.assertTrue(app.error)
+            self.assertTrue(app.chat_input[0].disabled)
+            app.run()
+            self.assertEqual(build.call_count, 1)
+            app.button(key='retry_build').click().run()
+            self.assertEqual(build.call_count, 2)
+            self.assertFalse(app.exception)
 
     def test_index_and_source_filter(self):
         files = [('a.txt', 'Doanh thu 100 tỷ đồng.'.encode()),
@@ -99,7 +137,7 @@ class PipelineTests(unittest.TestCase):
     def test_streamlit_reset_and_online_consent(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=20).run()
-        app.button(key='build').click().run()
+        app.checkbox(key='use_demo').check().run()
         app.button(key='sample_0').click().run()
         self.assertFalse(app.exception)
 
@@ -111,9 +149,9 @@ class PipelineTests(unittest.TestCase):
         app.selectbox(key='mode_vi').select('rag').run()
         app.checkbox(key='use_demo').check().run()
         with patch('rag.api_post') as api:
-            app.button(key='build').click().run()
+            app.checkbox(key='use_demo').check().run()
             api.assert_not_called()
-        self.assertTrue(app.error)
+        self.assertTrue(app.info)
         self.assertFalse(app.exception)
 
 
@@ -130,9 +168,9 @@ class PipelineTests(unittest.TestCase):
         app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=20).run()
         app.selectbox(key='mode_vi').select('rag').run()
         app.text_input(key='api_key').set_value('test-key').run()
-        app.checkbox(key='api_consent').check().run()
+        app.checkbox(key='use_demo').check().run()
         with patch('rag.api_post', side_effect=fake_api) as api:
-            app.button(key='build').click().run()
+            app.checkbox(key='api_consent').check().run()
             self.assertFalse(app.exception)
             self.assertTrue(app.session_state['index'].online)
             app.chat_input[0].set_value('Doanh thu năm 2025?').run()
