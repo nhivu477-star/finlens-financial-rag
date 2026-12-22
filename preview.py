@@ -51,6 +51,17 @@ def evidence_spans(page_text, chunk, answer, question):
     if location is None:
         return []
     start, end = location
+    # Local answers quote source text. Align the quoted text itself before
+    # considering any heuristic for older/paraphrased conversation records.
+    quotes = re.findall(r'\*\*\[S\d+\]\*\*\s*(.*?)(?=\n\n|$)', answer, re.S)
+    if quotes:
+        exact = []
+        for quote in quotes:
+            pattern = r'\s+'.join(re.escape(word) for word in quote.split())
+            if pattern:
+                for match in re.finditer(pattern, page_text[start:end]):
+                    exact.append(EvidenceSpan(start+match.start(), start+match.end()))
+        return exact
     answer_tokens, question_tokens = set(tokens(answer)), set(tokens(question))
     concepts = {term for term in answer_tokens | question_tokens if term.startswith('concept_')}
     answer_numbers = significant_numbers(re.sub(r'\[S\d+\]', '', answer))

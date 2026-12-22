@@ -5,6 +5,8 @@ import unicodedata
 LANGUAGES = {'vi': 'Tiếng Việt', 'en': 'English'}
 
 COPY = {
+    'export_preview': ('Xem nội dung xuất hội thoại', 'Review conversation export'),
+    'export_preview_help': ('Bản xem trước đầy đủ gồm câu hỏi, phản hồi và nguồn. Trình duyệt có thể áp dụng chính sách riêng cho thao tác tải file.', 'The full preview includes questions, answers and sources. Browser policies may independently restrict file downloads.'),
     'answer_options': ('Tùy chọn trả lời', 'Answer options'),
     'retry': ('Thử xử lý lại', 'Retry processing'),
     'upload_first': ('Tải tài liệu để bắt đầu', 'Upload documents to begin'),
@@ -162,12 +164,15 @@ def detect_language(text, fallback=None):
     vi_chars = re.findall(r'[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]', text.casefold())
     words = set(re.findall(r'[a-z]+', normalize(text)))
     vi = len(words & {'toi','la','gi','cua','va','bao','nhieu','nam','doanh','thu','loi','nhuan','tai','san','von','no','rui','ro','dong','tien','co','phieu','trai','phai','tra','he','so','nhu','nao','tai','sao','khong','trong'})
-    en = len(words & {'what','how','why','which','when','where','is','are','was','were','the','in','of','and','for','revenue','profit','assets','liabilities','equity','risk','cash','flow','dividend','bond','stock','inventory','ratio','margin','return','liquidity','receivables','explain','define'})
+    en = len(words & {'what','how','why','which','when','where','is','are','was','were','the','in','of','and','for','revenue','profit','assets','liabilities','equity','risk','cash','flow','dividend','bond','stock','inventory','ratio','margin','return','liquidity','receivables','explain','define','summarize','summarise','profitability','drawdown','diversification','compare','calculate','earnings','duration','coupon','bonds','stocks','eps','roe','roa'})
     if vi_chars and (vi or len(vi_chars) > 2):
         return 'vi'
     if vi > en:
         return 'vi'
     if en:
+        return 'en'
+    # Unaccented English words outside the glossary must not follow the UI.
+    if re.search(r'[A-Za-z]{2,}', text) and text.isascii():
         return 'en'
     return fallback
 

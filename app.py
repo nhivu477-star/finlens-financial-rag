@@ -211,12 +211,18 @@ with st.container(key='workspace'):
                     st.caption(t('question_not_saved'))
             if st.session_state.messages:
                 with st.container(horizontal=True):
-                    st.download_button(t('download_chat'), export_chat(st.session_state.messages, lang),
-                                       'finlens_hoi_dap.txt', mime='text/plain', icon=':material/download:')
+                    st.download_button(t('download_chat'), export_chat(st.session_state.messages, lang).encode('utf-8-sig'),
+                                       'finlens_hoi_dap.txt', mime='text/plain; charset=utf-8', icon=':material/download:',
+                                       on_click='ignore')
                     if st.button(t('new_chat'), icon=':material/add_comment:', key='clear_chat'):
                         st.session_state.messages = []
                         st.session_state.preview_cache = {}
                         st.rerun()
+
+            if st.session_state.messages:
+                with st.expander(t('export_preview'), icon=':material/description:'):
+                    st.caption(t('export_preview_help'))
+                    st.code(export_chat(st.session_state.messages, lang), language='text', wrap_lines=True)
 
         elif page == 'docs':
             st.header(t('docs_heading'))

@@ -1,4 +1,4 @@
-"""Document processing, retrieval and grounded generation, independent of the UI."""
+"""Local document processing and conservative evidence retrieval; no generative model."""
 from __future__ import annotations
 
 import hashlib
@@ -47,7 +47,7 @@ class SearchIndex:
 
 def fingerprint(files, size=900, overlap=120):
     manifest = [(n, hashlib.sha256(raw).hexdigest()) for n, raw in files]
-    payload = (manifest, size, overlap)
+    payload = ('local-evidence-v2', manifest, size, overlap)
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -150,29 +150,80 @@ def prepare_index(files, size=900, overlap=120):
 
 
 FINANCIAL_TERMS = {'revenue': ['doanh thu', 'net revenue', 'revenue', 'sales revenue'], 'net_profit': ['loi nhuan sau thue', 'loi nhuan rong', 'net profit', 'net income'], 'gross_profit': ['loi nhuan gop', 'gross profit'], 'assets': ['tong tai san', 'total assets'], 'current_assets': ['tai san ngan han', 'current assets'], 'liabilities': ['no phai tra', 'total liabilities'], 'current_liabilities': ['no ngan han', 'current liabilities'], 'equity': ['von chu so huu', 'equity'], 'liquidity': ['thanh toan hien hanh', 'current ratio'], 'cashflow': ['dong tien', 'cash flow', 'cashflow'], 'operating_cash': ['dong tien kinh doanh', 'hoat dong kinh doanh', 'operating cash'], 'investing_cash': ['dong tien dau tu', 'cash from investing', 'investing cash'], 'inventory': ['hang ton kho', 'inventory', 'inventories'], 'receivables': ['khoan phai thu', 'cong no', 'receivables'], 'risk': ['rui ro', 'risk'], 'dividend': ['co tuc', 'dividend'], 'growth': ['tang truong', 'growth']}
+FINANCIAL_TERMS.update({
+    'quick_ratio': ['quick ratio', 'thanh toan nhanh'],
+    'net_margin': ['net profit margin', 'net margin', 'bien loi nhuan rong'],
+    'gross_margin': ['gross profit margin', 'gross margin', 'bien loi nhuan gop'],
+    'working_capital': ['working capital', 'von luu dong'],
+    'roe': ['roe', 'return on equity'], 'roa': ['roa', 'return on assets'],
+    'profitability': ['profitability', 'kha nang sinh loi'],
+    'drawdown': ['drawdown', 'sut giam tu dinh'],
+    'bond': ['bond', 'bonds', 'trai phieu'],
+    'stock': ['stock', 'stocks', 'co phieu'],
+    'eps': ['eps', 'earnings per share', 'loi nhuan tren moi co phieu'],
+    'interest': ['interest rate', 'interest rates', 'lai suat'],
+    'diversification': ['diversification', 'da dang hoa'],
+})
+
+
+def concepts(text):
+    text = normalize(text)
+    matches = []
+    for concept, aliases in FINANCIAL_TERMS.items():
+        for alias in aliases:
+            for match in re.finditer(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', text):
+                matches.append((match.start(), match.end(), concept))
+    # A specific measure such as net margin outranks its embedded "net profit".
+    return {c for a, b, c in matches if not any(x <= a and b <= y and (x, y) != (a, b)
+                                                for x, y, _ in matches)}
+
+
+STOP_WORDS = {'la','va','cua','cho','co','bao','nhieu','nao','trong','voi','hay','ve','gi','nam',
+              'he','so','cong','ty','cuoi','dau','tai','duoc','thi','nhung','cac','mot','do',
+              'the','of','in','a','an','is','was','what','how','please','answer','at','end','year',
+              'for','company','were','are','does','do','did','its','s','and','or','to','as',
+              'summarize','explain','define','tell','me','about','much'}
+
 
 def tokens(text):
-    text = normalize(text)
-    stop = {'la', 'va', 'cua', 'cho', 'co', 'bao', 'nhieu', 'nao', 'trong', 'voi', 'hay', 've',
-            'the', 'of', 'in', 'a', 'an', 'is', 'was', 'what', 'how', 'please', 'answer'}
-    result = [t for t in re.findall(r'\w+', text) if t not in stop]
-    for concept, aliases in FINANCIAL_TERMS.items():
-        if any(alias in text for alias in aliases):
-            result.extend([f'concept_{concept}'] * 2)
+    result = [t for t in re.findall(r'\w+', normalize(text)) if t not in STOP_WORDS]
+    for concept in concepts(text):
+        result.extend([f'concept_{concept}'] * 2)
     return result
 
 
+def requested_entities(question):
+    """Conservative explicit names only; never guess a company from ordinary prose."""
+    entities = []
+    q = normalize(question)
+    for match in re.finditer(r'\b(?:cong ty|company|corporation)\s+(.+?)(?=\s+(?:nam|year|in|la|co|dat|revenue|profit)\b|[?.,;:]|$)', q):
+        name = match.group(1).strip()
+        if name and name not in {'the', 'a', 'an'}:
+            entities.append(name)
+    for match in re.finditer(r"([A-ZÀ-Ỹ][\w]*(?:\s+[A-ZÀ-Ỹ][\w]*){0,4})[’']s\b", question):
+        entities.append(normalize(match.group(1)))
+    for match in re.finditer(r'(?:của|of|for)\s+([A-ZÀ-Ỹ][\w]*(?:\s+[A-ZÀ-Ỹ][\w]*){0,4})', question):
+        entities.append(normalize(match.group(1)))
+    return entities
+
+
 def lexical_search(chunks, question, k=4):
-    """BM25 for local source inspection, without claiming LLM generation."""
+    """BM25 with measure/coverage checks, rather than any matching word."""
     docs = [Counter(tokens(c.text)) for c in chunks]
     if not docs:
         return []
     query = set(tokens(question))
+    wanted = concepts(question)
+    useful = {t for t in query if not t.isdigit() and not t.startswith('concept_')}
     frequencies = Counter(t for doc in docs for t in doc)
     lengths = [sum(doc.values()) for doc in docs]
     avg = sum(lengths) / len(docs) or 1
     scored = []
     for c, d, length in zip(chunks, docs, lengths):
+        if wanted and not wanted.issubset(concepts(c.text)):
+            continue
+        if not wanted and (not useful or len(useful & d.keys()) / len(useful) < .6):
+            continue
         score = 0.0
         for term in query:
             df = frequencies[term]
@@ -184,21 +235,44 @@ def lexical_search(chunks, question, k=4):
     return sorted(scored, key=lambda x: x[0], reverse=True)[:k]
 
 
+def answer_sentences(question, text):
+    """Select evidence-bearing complete sentences; retain numeric continuations."""
+    sentences = [v.strip() for v in re.split(r'(?<=[.!?])\s+|\n+', text) if v.strip()]
+    wanted, query = concepts(question), set(tokens(question))
+    ranked = []
+    for i, sentence in enumerate(sentences):
+        found = concepts(sentence)
+        if wanted and not wanted.issubset(found):
+            continue
+        overlap = len(query & set(tokens(sentence)))
+        if overlap:
+            ranked.append((overlap + (2 if re.search(r'\d', sentence) else 0), i))
+    if not ranked:
+        return []
+    _, best = max(ranked, key=lambda v: (v[0], -v[1]))
+    picked = {best}
+    if sentences[best].isupper():
+        # A section heading is a locator, not an answer. Include its prose.
+        for i in range(best+1, min(best+3, len(sentences))):
+            if not sentences[i].isupper():
+                picked.add(i)
+    # "For An Phu, it is ..." immediately after a definition carries the value.
+    if best + 1 < len(sentences) and re.match(r'(?i)(?:for |voi |với |using |theo |it (?:is|was))', sentences[best+1]) and re.search(r'\d', sentences[best+1]):
+        picked.add(best+1)
+    return [sentences[i] for i in sorted(picked)]
+
+
 def preview_answer(question, hits, language='vi'):
     if not hits:
         return tr(language, 'no_matches')
-    query = set(tokens(question))
-    excerpts = []
-    # Summarize only the strongest match in local mode; weaker matches remain
-    # available in the evidence panel rather than diluting the visible excerpt.
-    for i, (_, chunk) in enumerate(hits[:1], 1):
-        sentences = re.split(r'(?<=[.!?])\s+|(?<=[。！？])|\n+', chunk.text)
-        ranked = sorted(enumerate(sentences), key=lambda item: len(query & set(tokens(item[1]))), reverse=True)
-        picked = sorted(ranked[:2], key=lambda item: item[0])
-        text = ' '.join(sentence.strip() for _, sentence in picked if sentence.strip())
-        location = tr(language, 'page', number=chunk.page) + ', ' + tr(language, 'chunk', number=chunk.number)
-        excerpts.append(f'**[S{i}]** {text}\n\n' + f"{chunk.source} · {location}")
-    return tr(language, 'excerpt_heading') + '\n\n' + '\n\n'.join(excerpts)
+    chunk = hits[0][1]
+    selected = answer_sentences(question, chunk.text)
+    if not selected:
+        return tr(language, 'no_matches')
+    location = tr(language, 'page', number=chunk.page) + ', ' + tr(language, 'chunk', number=chunk.number)
+    # Escape source filenames before interpolating them into Markdown.
+    name = re.sub(r'([\\`*{}\[\]()<>])', r'\\\1', chunk.source)
+    return tr(language, 'excerpt_heading') + '\n\n**[S1]** ' + ' '.join(selected) + '\n\n' + name + ' · ' + location
 
 
 def retrieve(index, question, k=4, sources=None, language=None):
@@ -206,10 +280,45 @@ def retrieve(index, question, k=4, sources=None, language=None):
     if not question or len(question) > 2000:
         raise UserError('err_query')
     language = language or detect_language(question, 'vi')
-    document_languages = {d.name: detect_language(' '.join(d.page_texts)) for d in index.documents}
-    chunks = [c for c in index.chunks
-              if detect_language(c.text, document_languages.get(c.source)) == language
-              and (sources is None or c.source in sources)]
+    years = set(re.findall(r'\b(?:19|20)\d{2}\b', question))
+    entities = requested_entities(question)
+    chunks, seen = [], set()
+    documents = {d.name: d for d in index.documents}
+    for c in index.chunks:
+        if sources is not None and c.source not in sources:
+            continue
+        document = documents[c.source]
+        whole = ' '.join(document.page_texts)
+        if not years.issubset(set(re.findall(r'\b(?:19|20)\d{2}\b', whole))):
+            continue
+        if any(not re.search(r'(?<!\w)' + re.escape(entity) + r'(?!\w)', normalize(whole)) for entity in entities):
+            continue
+        page = document.page_texts[c.page-1]
+        # Expand an overlapping chunk to its containing paragraph boundaries,
+        # so the definition and following value cannot be separated mid-sentence.
+        left = page.rfind('\n\n', 0, c.start) + 2 if c.start > 0 else 0
+        if left == 1:
+            left = 0
+        right = page.find('\n\n', c.end)
+        right = len(page) if right < 0 else right
+        text = page[left:right]
+        if detect_language(text, detect_language(whole)) != language:
+            continue
+        if years:
+            # A year mentioned in an unrelated disclosure does not support the
+            # requested measure. Require both in the same source paragraph.
+            wanted = concepts(question)
+            if not any(years.issubset(set(re.findall(r'\b(?:19|20)\d{2}\b', paragraph)))
+                       and (not wanted or wanted.issubset(concepts(paragraph)))
+                       for paragraph in text.split('\n\n')):
+                continue
+        identity = (c.source, c.page, left, right)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        context = Chunk(c.source, c.page, c.number, text, left, right)
+        if answer_sentences(question, text):
+            chunks.append(context)
     return lexical_search(chunks, question, k)
 
 
