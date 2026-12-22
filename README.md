@@ -1,112 +1,48 @@
-# FinLens
+# FinLens — Tra cứu tài chính Anh–Việt
 
-Ứng dụng đọc và hỏi đáp tài liệu tài chính bằng tiếng Việt, tiếng Anh và tiếng Trung, xây dựng với Streamlit. Người dùng có thể tra cứu nội dung, đặt câu hỏi và đối chiếu câu trả lời với đoạn văn hoặc trang PDF liên quan.
+Ứng dụng Streamlit tra cứu tài liệu tài chính trên máy, hỗ trợ **Tiếng Việt và English**. Không có chế độ RAG + AI, embedding, API key hoặc kết nối dịch vụ sinh văn bản.
 
-## Chức năng
+## Chạy local
 
-- Đọc tệp TXT UTF-8 và PDF có lớp văn bản.
-- Tra cứu bằng từ khóa hoặc hỏi đáp bằng RAG.
-- Chọn ngôn ngữ giao diện và câu trả lời; không cần khai báo ngôn ngữ đầu vào.
-- Tô vàng đoạn đối chiếu trong văn bản và trên trang PDF.
-- Lọc tài liệu khi đặt câu hỏi, tải hội thoại và tải trang PDF đã tô vàng.
+Dùng Python 3.12 trở lên:
 
-| Chế độ | Cách hoạt động | API key |
-| --- | --- | --- |
-| Tra cứu | Tìm đoạn văn bằng BM25, hỗ trợ thuật ngữ tài chính Việt–Anh–Trung | Không cần |
-| Hỏi đáp cùng với AI và RAG | Tìm đoạn liên quan bằng embedding, sau đó tạo câu trả lời dựa trên nội dung tìm được | Cần OpenAI API key |
-
-## Cài đặt và chạy
-
-Tải dự án và mở thư mục:
-
-```bash
-git clone https://github.com/nhivu477-star/finlens-financial-rag.git
-cd finlens-financial-rag
-```
-
-### Windows (PowerShell)
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Những lần sau có thể chạy:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1
-```
-
-### macOS / Linux
-
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python -m streamlit run app.py --server.port 8502
 ```
 
-Truy cập [localhost:8501](http://localhost:8501) sau khi ứng dụng khởi động.
+## Hai bộ nguồn có sẵn
 
-## Hướng dẫn sử dụng
+- `data/bao_cao_minh_hoa.txt`: bản tiếng Việt.
+- `data/sample_report_en.txt`: bản tiếng Anh có nội dung và số liệu tương ứng.
 
-1. Kéo thả hoặc tải tài liệu TXT/PDF vào khu vực **Tài liệu đầu vào** ngay trên trang chính. Không cần chọn ngôn ngữ; ứng dụng tự đọc và lập chỉ mục.
-2. Nhập câu hỏi sau khi tài liệu được xử lý xong. Chế độ mặc định là **Tra cứu**, không cần API key.
-3. Nếu cần tổng hợp hoặc dịch câu trả lời, chọn **Hỏi đáp cùng với AI và RAG** ở thanh bên, điền API key và cho phép xử lý qua API. Tài liệu tự được cập nhật cho chế độ này.
-4. Mở **Tùy chọn trả lời** khi cần đổi ngôn ngữ trả lời hoặc giới hạn phạm vi tài liệu.
-5. Mở **Đối chiếu đoạn nguồn** và chọn nhãn `[S1]`, `[S2]`… để kiểm tra đoạn liên quan. Có thể tải hội thoại sau khi hỏi đáp.
+Hai tệp đều là văn bản thuần, không có bảng. Nội dung gồm báo cáo An Phú giả định năm 2025, kết quả kinh doanh, tài sản/nợ/vốn, dòng tiền, rủi ro, các tỷ số tài chính, cổ phiếu, trái phiếu và quản trị danh mục. Số liệu tự xây dựng phục vụ học tập, không phải báo cáo thực tế. App mặc định nạp cả hai tệp; có thể tải từng bản trong trang Tài liệu.
 
-Báo cáo mẫu An Phú gồm ba bản Việt–Anh–Trung với cùng số liệu giả lập, dùng để thử ứng dụng. Bộ văn bản mở rộng nằm trong thư mục `van_ban_ba_ngon_ngu/`, gồm ba bản PDF cùng nội dung, mỗi bản 4 trang A4, kèm bản TXT để chỉnh sửa và tải vào ứng dụng.
+“Chuẩn bị bộ dữ liệu” ở đây là đọc, chia đoạn và lập chỉ mục BM25 cục bộ, không phải huấn luyện hay fine-tune mô hình. Khi đổi nội dung hoặc độ dài đoạn, app tự lập lại chỉ mục.
 
-### Ngôn ngữ câu trả lời
+## Ngôn ngữ và dẫn nguồn
 
-Trong chế độ RAG, ứng dụng ưu tiên yêu cầu ngôn ngữ viết trực tiếp trong câu hỏi, tiếp theo là lựa chọn **Ngôn ngữ trả lời**, cuối cùng là ngôn ngữ giao diện nếu chọn **Theo ngôn ngữ giao diện**. Ví dụ: “Hãy trả lời bằng tiếng Anh: doanh thu năm 2025 là bao nhiêu?”.
+Ngôn ngữ trả lời tự động theo câu hỏi, độc lập với giao diện. Ví dụ, câu hỏi “Doanh thu thuần năm 2025 là bao nhiêu?” lấy nguồn Việt; “What was net revenue in 2025?” lấy nguồn Anh. Không có lựa chọn ngôn ngữ trả lời thủ công ghi đè câu hỏi.
 
-Đổi ngôn ngữ giao diện hoặc câu trả lời không làm xử lý lại tài liệu. Các đoạn trích giữ nguyên ngôn ngữ của tài liệu. Chế độ Tra cứu trả về đoạn trích và không tự dịch nội dung.
+Câu trả lời là trích đoạn nguyên văn, không phải câu trả lời được mô hình sinh hoặc dịch. Mỗi trích đoạn có nhãn `[S1]`, tên tệp, trang và số đoạn. Phần đối chiếu cho phép đọc nguồn, tô vàng chứng cứ và tải tệp gốc; TXT là trang/khối văn bản 1. Bản tải hội thoại chứa đầy đủ các đoạn nguồn.
 
-### Xem tài liệu và đối chiếu
+Khi chỉ tải nguồn Anh nhưng hỏi Việt (hoặc ngược lại), app thông báo chưa có bằng chứng cùng ngôn ngữ, không dịch tự động hoặc bịa dữ liệu. Bộ lọc nguồn được tôn trọng; hãy chọn cả hai tài liệu để hỏi bằng cả hai tiếng. Chất lượng truy xuất từ khóa và nhận diện ngôn ngữ có giới hạn với câu quá ngắn, câu trộn ngôn ngữ hoặc yêu cầu tính toán/suy luận; không khẳng định kết quả ngoài nguồn.
 
-Với TXT, ứng dụng mở phần văn bản chứa đoạn liên quan, tô vàng câu đối chiếu và in đậm số liệu trong vùng đó. Với PDF, ứng dụng hiển thị trang gốc, cho phép chuyển trang, phóng to, xem bản văn bản hoặc tải trang đã tô vàng. Nếu không định vị được đoạn trên PDF, người dùng vẫn có thể xem bản văn bản.
+## Tài liệu tải lên
 
-Khi thay tài liệu, chế độ xử lý hoặc kích thước đoạn, ứng dụng tự cập nhật chỉ mục. Nếu xử lý lỗi, nhấn **Thử xử lý lại** sau khi khắc phục. Mỗi câu hỏi được xử lý độc lập, nên ghi rõ doanh nghiệp và kỳ báo cáo cần tra cứu.
-
-## Cấu trúc dự án
-
-```text
-finlens-financial-rag/
-├── app.py                  # Giao diện chính và quản lý phiên
-├── rag.py                  # Đọc tài liệu, chia đoạn, truy xuất và tạo câu trả lời
-├── ui.py                   # Thành phần giao diện và hiển thị trích dẫn
-├── i18n.py                 # Nội dung và xử lý ngôn ngữ Việt–Anh–Trung
-├── preview.py              # Định vị và tô vàng đoạn đối chiếu
-├── requirements.txt        # Các thư viện cần cài
-├── run.ps1                 # Khởi động trên Windows
-├── .streamlit/config.toml  # Cấu hình Streamlit
-├── assets/                 # Logo và CSS
-├── data/                   # Báo cáo mẫu
-├── van_ban_ba_ngon_ngu/     # Báo cáo 4 trang bằng Việt, Anh và Trung
-└── tests/                  # Kiểm thử
-```
-
-Luồng xử lý: tải tài liệu → đọc văn bản → chia đoạn → tạo chỉ mục → truy xuất theo câu hỏi → hiển thị đoạn trích hoặc tạo câu trả lời → đối chiếu với tài liệu.
-
-Chế độ RAG dùng `text-embedding-3-small` để tạo embedding và mặc định dùng `gpt-4o-mini` để trả lời. Mô hình trả lời có thể đổi trong phần cấu hình.
-
-## Giới hạn
-
-- Tối đa 10 tệp, 10 MB mỗi tệp và 30 MB tổng dung lượng; PDF tối đa 200 trang, chỉ mục tối đa 500 đoạn.
-- Chưa hỗ trợ PDF scan cần OCR, ảnh hoặc trích xuất cấu trúc bảng.
-- Tài liệu và hội thoại được lưu trong bộ nhớ phiên. Tải lại trang có thể tạo phiên mới; **Xóa phiên làm việc** xóa dữ liệu của phiên hiện tại.
-- Chế độ RAG gửi nội dung tài liệu và câu hỏi đến OpenAI, có thể phát sinh phí API. Không đưa API key vào tệp mã hoặc commit lên GitHub.
-- Câu trả lời và vùng tô vàng hỗ trợ đối chiếu; người dùng cần kiểm tra lại số liệu và kết luận trước khi sử dụng.
+Hỗ trợ TXT UTF-8 và PDF có lớp chữ: tối đa 10 tệp, 10 MB/tệp, 30 MB tổng, PDF tối đa 200 trang, chỉ mục tối đa 500 đoạn. Chưa hỗ trợ OCR hay bảng phức tạp. Khi tải tài liệu riêng, mẫu có sẵn được tắt để không trộn nguồn. Tài liệu và hội thoại nằm trong bộ nhớ phiên; tải lại trang có thể tạo phiên mới.
 
 ## Kiểm thử
 
-Sau khi cài thư viện, chạy trong môi trường ảo:
-
-```bash
+```sh
 python -m unittest discover -s tests -v
 ```
 
-Bộ kiểm thử kiểm tra xử lý tài liệu, truy xuất, trích dẫn, xem trước, ngôn ngữ và thao tác giao diện. Các lời gọi API được giả lập; chất lượng câu trả lời thực tế cần được kiểm tra riêng bằng API key.
+
+## Giao diện
+
+FinLens sử dụng nền trắng, chữ navy, sidebar xám nhẹ và mục đang chọn màu kem theo phong cách doFiin. Font Geist/Space Grotesk đóng gói local kèm giấy phép trong `assets/fonts/`, không tải font từ dịch vụ ngoài.
+
+Điều hướng sidebar gồm Hỏi đáp, Tài liệu và Hướng dẫn; nút đầu sidebar thu gọn thành icon hoặc mở rộng. Tải tài liệu qua phần Tài liệu đầu vào (mặc định mở trên trang Tài liệu). Các widget tải tệp vẫn được giữ khi chuyển trang để bảo toàn nguồn, bộ lọc và hội thoại trong phiên.

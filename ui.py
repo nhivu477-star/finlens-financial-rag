@@ -1,4 +1,4 @@
-"""Editorial presentation shared by all three interface languages."""
+"""Editorial presentation shared by the English and Vietnamese interfaces."""
 import re
 import hashlib
 from pathlib import Path
@@ -9,7 +9,7 @@ from i18n import LANGUAGES, tr
 from preview import EvidenceSpan, evidence_spans, highlighted_html, render_pdf_page, text_sections
 
 SAMPLE_KEYS = ['sample_revenue', 'sample_liquidity', 'sample_cashflow', 'sample_risks']
-SAMPLE_FILES = {'vi': 'bao_cao_minh_hoa.txt', 'en': 'sample_report_en.txt', 'zh': 'sample_report_zh.txt'}
+SAMPLE_FILES = {'vi': 'bao_cao_minh_hoa.txt', 'en': 'sample_report_en.txt'}
 
 
 def sample_file(language):
@@ -27,14 +27,11 @@ def show_message(message, language='vi', number=1, index=None, question=''):
             st.caption(tr(language, 'question_label', number=number))
             st.text(message['content'])
             return
+        language = message.get('language', language)
         st.markdown(f"**{tr(language, 'analysis_label')}**")
         # Answers cannot compete with the page's H1/H2 hierarchy.
         st.markdown(re.sub(r'(?m)^#{1,2}\s+', '### ', message['content']))
-        method = tr(language, 'method_rag' if message.get('online') else 'method_local')
-        answer_locale = f" | {LANGUAGES.get(message.get('language'), '')}" if message.get('online') else ''
-        st.caption(f"{method}{answer_locale} | {message.get('seconds', 0):.1f}s")
-        if not message.get('online'):
-            st.caption(tr(language, 'excerpt_language'))
+        st.caption(f"{tr(language, 'method_local')} | {LANGUAGES.get(language, '')} | {message.get('seconds', 0):.1f}s")
         hits = message.get('hits', [])
         if hits:
             identity = hashlib.sha256((question+str(number)).encode()).hexdigest()[:12]
@@ -169,7 +166,10 @@ def how_it_works(language):
         st.markdown(tr(language, 'limitations_body'))
 
 
-def sample_download(language, document_language):
-    path = sample_file(document_language)
-    st.download_button(tr(language, 'download_sample'), path.read_bytes(), path.name,
-                       mime='text/plain', icon=':material/download:', width='stretch')
+def sample_download(language):
+    for document_language in LANGUAGES:
+        path = sample_file(document_language)
+        st.download_button(tr(language, 'download_sample') + ' · ' + LANGUAGES[document_language],
+                           path.read_bytes(), path.name, mime='text/plain',
+                           key='download-sample-'+document_language,
+                           icon=':material/download:', width='stretch')

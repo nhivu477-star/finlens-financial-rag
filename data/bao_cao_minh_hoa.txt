@@ -12,3 +12,24 @@ Năm 2025, dòng tiền thuần từ hoạt động kinh doanh đạt 180 tỷ �
 
 RỦI RO VÀ THUYẾT MINH
 Công ty đối mặt rủi ro thu hồi công nợ do thời gian thanh toán của khách hàng kéo dài, rủi ro giảm giá hàng tồn kho và biến động lãi suất đối với khoản vay lãi suất thả nổi. Doanh nghiệp dự kiến theo dõi tuổi nợ, rà soát dự phòng hàng tồn kho và cân đối kỳ hạn vay. Báo cáo không cung cấp giá cổ phiếu, cổ tức năm 2026, EPS, số cổ phiếu lưu hành hoặc ý kiến kiểm toán.
+
+KIẾN THỨC TÀI CHÍNH: BA BÁO CÁO CƠ BẢN
+Bảng cân đối kế toán mô tả tài sản, nợ phải trả và vốn chủ sở hữu tại một thời điểm. Báo cáo kết quả kinh doanh ghi nhận doanh thu, chi phí và lợi nhuận trong một kỳ. Báo cáo lưu chuyển tiền tệ giải thích tiền thu và tiền chi từ kinh doanh, đầu tư và tài chính. Lợi nhuận kế toán không đồng nghĩa với tiền mặt vì doanh thu có thể chưa được thu tiền và chi phí có thể chưa được thanh toán.
+
+KIẾN THỨC TÀI CHÍNH: BIÊN LỢI NHUẬN VÀ KHẢ NĂNG SINH LỜI
+Biên lợi nhuận gộp bằng lợi nhuận gộp chia doanh thu thuần. Biên lợi nhuận ròng bằng lợi nhuận sau thuế chia doanh thu thuần. Với số liệu minh họa An Phú năm 2025, biên lợi nhuận ròng bằng 150 chia 1.250, tương đương 12%. ROE bằng lợi nhuận sau thuế chia vốn chủ sở hữu bình quân; ROA bằng lợi nhuận sau thuế chia tổng tài sản bình quân. Không dùng số dư cuối kỳ thay cho bình quân nếu chưa công bố rõ cách tính. Bộ dữ liệu này không cung cấp số dư đầu kỳ để tính ROE và ROA bình quân của An Phú.
+
+KIẾN THỨC TÀI CHÍNH: VỐN LƯU ĐỘNG VÀ THANH KHOẢN
+Vốn lưu động thuần bằng tài sản ngắn hạn trừ nợ ngắn hạn. Vốn lưu động thuần của An Phú cuối năm 2025 bằng 900 trừ 500, tức 400 tỷ đồng. Hệ số thanh toán nhanh theo cách tính loại hàng tồn kho bằng tài sản ngắn hạn trừ hàng tồn kho, sau đó chia nợ ngắn hạn. Với An Phú, hệ số này bằng 900 trừ 400 rồi chia 500, tức 1,0 lần. Hệ số thanh toán phải được đọc cùng chất lượng khoản phải thu, khả năng bán hàng tồn kho và kỳ hạn các khoản nợ.
+
+KIẾN THỨC TÀI CHÍNH: CỔ PHIẾU VÀ CỔ TỨC
+Cổ phiếu thể hiện quyền sở hữu một phần doanh nghiệp. Cổ tức là khoản phân phối cho cổ đông theo quyết định hợp lệ của doanh nghiệp; cổ tức không được bảo đảm. Lợi suất đầu tư gồm thay đổi giá và khoản phân phối nhận được, có xét phí và thuế phù hợp. P/E bằng giá cổ phiếu chia lợi nhuận trên mỗi cổ phiếu. Khi lợi nhuận âm hoặc bất thường, P/E có thể không phù hợp để so sánh. Không thể suy ra P/E của An Phú vì báo cáo mẫu không có giá cổ phiếu và EPS.
+
+KIẾN THỨC TÀI CHÍNH: TRÁI PHIẾU VÀ LÃI SUẤT
+Trái phiếu là công cụ nợ với điều khoản thanh toán lãi và gốc được xác định trong hợp đồng. Rủi ro tín dụng là khả năng tổ chức phát hành không thực hiện đầy đủ nghĩa vụ. Giá trái phiếu lãi suất cố định thường giảm khi lãi suất thị trường tăng, nếu các yếu tố khác không đổi. Duration phản ánh độ nhạy gần đúng của giá trước thay đổi lãi suất, không loại bỏ rủi ro tín dụng và thanh khoản. Lãi suất coupon không đồng nghĩa với lợi suất đáo hạn.
+
+KIẾN THỨC TÀI CHÍNH: DANH MỤC VÀ RỦI RO
+Đa dạng hóa phân bổ vốn giữa nhiều tài sản để giảm rủi ro tập trung; không bảo đảm tránh được thua lỗ. Tương quan đo mức độ các chuỗi lợi suất biến động cùng nhau trong mẫu dữ liệu, không phải quan hệ nhân quả. Biến động lịch sử mô tả mức phân tán lợi suất đã quan sát. Drawdown là mức giảm từ đỉnh giá trị trước đó; mức sụt giảm lớn nhất là drawdown sâu nhất trong kỳ. Tái cân bằng điều chỉnh tỷ trọng về mục tiêu và có thể phát sinh phí, thuế hoặc trượt giá.
+
+PHẠM VI BỘ DỮ LIỆU
+Tài liệu này phục vụ tra cứu kiến thức và số liệu minh họa bằng văn bản thuần, không có bảng biểu. Hai bản Anh và Việt có cùng phạm vi và số liệu. Không có giá thị trường trực tiếp, dự báo lợi nhuận, khuyến nghị mua bán hoặc dữ liệu của một doanh nghiệp thực tế. Các đoạn trả lời phải được đối chiếu với tài liệu và kỳ báo cáo được trích dẫn.

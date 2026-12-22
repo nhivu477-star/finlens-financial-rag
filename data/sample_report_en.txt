@@ -12,3 +12,24 @@ In 2025, net cash from operating activities was 180 billion VND. Net cash used i
 
 RISKS AND DISCLOSURES
 The company faced receivables-collection risk from longer customer payment periods, inventory impairment risk and interest-rate risk on floating-rate borrowings. Management planned to monitor receivables ageing, review inventory provisions and align borrowing maturities. The report does not provide share prices, 2026 dividends, earnings per share, the number of shares outstanding or an audit opinion.
+
+FINANCIAL KNOWLEDGE: THREE CORE STATEMENTS
+The balance sheet describes assets, liabilities and equity at a point in time. The income statement records revenue, expenses and profit over a period. The cash flow statement explains cash receipts and payments from operating, investing and financing activities. Accounting profit is not the same as cash because revenue may remain uncollected and expenses may remain unpaid.
+
+FINANCIAL KNOWLEDGE: MARGINS AND PROFITABILITY
+Gross profit margin equals gross profit divided by net revenue. Net profit margin equals profit after tax divided by net revenue. Using the illustrative An Phu figures for 2025, net profit margin is 150 divided by 1,250, or 12%. ROE equals profit after tax divided by average equity; ROA equals profit after tax divided by average total assets. Do not substitute closing balances for averages without explicitly disclosing the calculation method. This dataset does not provide the opening balances needed to calculate An Phu's average-balance ROE and ROA.
+
+FINANCIAL KNOWLEDGE: WORKING CAPITAL AND LIQUIDITY
+Net working capital equals current assets minus current liabilities. An Phu's net working capital at the end of 2025 was 900 minus 500, or 400 billion VND. Under the inventory-exclusion definition, the quick ratio equals current assets less inventory, divided by current liabilities. For An Phu, it is 900 minus 400, divided by 500, or 1.0 times. Liquidity ratios must be assessed alongside receivables quality, the ability to sell inventory and debt maturities.
+
+FINANCIAL KNOWLEDGE: STOCKS AND DIVIDENDS
+A stock represents partial ownership of a company. A dividend is a distribution to shareholders following a valid company decision; dividends are not guaranteed. Investment return includes price changes and distributions received, taking applicable fees and taxes into account. P/E equals the share price divided by earnings per share. Negative or unusual earnings can make P/E unsuitable for comparison. An Phu's P/E cannot be inferred because the sample report contains neither share prices nor EPS.
+
+FINANCIAL KNOWLEDGE: BONDS AND INTEREST RATES
+A bond is a debt instrument whose interest and principal payment terms are specified in a contract. Credit risk is the possibility that the issuer will not fully meet its obligations. Fixed-rate bond prices generally fall when market interest rates rise, all else being equal. Duration approximates price sensitivity to interest-rate changes; it does not eliminate credit or liquidity risk. A coupon rate is not the same as yield to maturity.
+
+FINANCIAL KNOWLEDGE: PORTFOLIOS AND RISK
+Diversification spreads capital across assets to reduce concentration risk; it does not guarantee protection from losses. Correlation measures how return series move together within a data sample, not causation. Historical volatility describes dispersion in observed returns. Drawdown is the decline from a preceding peak in value; maximum drawdown is the deepest such decline during the period. Rebalancing adjusts allocations towards target weights and can incur fees, taxes or slippage.
+
+DATASET SCOPE
+This document provides financial knowledge and illustrative figures in plain text without tables. The English and Vietnamese versions have matching scope and figures. It contains no live market prices, profit forecasts, buy or sell recommendations, or data about a real company. Answer passages should be checked against the cited document and reporting period.
